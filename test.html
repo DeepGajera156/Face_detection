@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Recognition Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .result {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Face Recognition API Test</h1>
+    
+    <input type="file" id="fileInput" accept="image/*">
+    <br>
+    <button onclick="testAPI()">Recognize Face</button>
+    
+    <div id="result" class="result"></div>
+
+    <script>
+        async function testAPI() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image first');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            document.getElementById('result').innerText = 'Processing...';
+            
+            try {
+                const response = await fetch('http://localhost:8000/recognize', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('result').innerHTML = `
+<strong>✅ Success!</strong>
+
+<strong>Folder ID:</strong> ${result.folder_id}
+<strong>Matched:</strong> ${result.matched ? 'Yes - Person Found' : 'No - New Person Created'}
+<strong>Confidence:</strong> ${(result.confidence * 100).toFixed(2)}%
+<strong>Status:</strong> ${result.status}
+<strong>Message:</strong> ${result.message}
+
+<strong>Full Response:</strong>
+${JSON.stringify(result, null, 2)}
+                `;
+            } catch (error) {
+                document.getElementById('result').innerText = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
